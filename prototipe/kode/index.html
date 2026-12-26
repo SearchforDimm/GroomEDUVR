@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipe GROOM-EDUVR</title>
+<meta name="claude:search" content="Prototipe simulasi 3D untuk edukasi anti-grooming online bagi siswa SMP. Pemain duduk di ruang kelas sore hari, mendengarkan cerita Rara, mencari tanda bahaya, lalu memilih saran. Ceritanya bercabang ke tiga akhir. Ada mode layar biasa, mode VR layar terbelah, dan mode melihat tokoh.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--tosca:#17403f;--tua:#0e2726;--krem:#f6ecd8;--kayu:#a9692f;--kuning:#f4b04a;--merah:#e2785b;--hijau:#8fc9a0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--tua);color:var(--krem);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid var(--kuning);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Ruang kelas 3D, Rara duduk di depan kamu"></canvas>
+
+<style>
+#atas{position:fixed;inset:0 0 auto;display:flex;gap:8px;align-items:center;padding:12px 14px;pointer-events:none}
+#atas>*{pointer-events:auto}
+#jalur{display:flex;gap:6px;margin-right:auto;background:#0e2726cc;border-radius:12px;height:44px;align-items:center;padding:0 14px}
+#jalur i{width:26px;height:6px;border-radius:3px;background:#f6ecd844}
+#jalur i.kini{background:var(--kuning)}#jalur i.lewat{background:var(--krem)}
+.kecil{background:#0e2726cc;border-radius:12px;padding:0 14px;font-size:14px;font-weight:600}
+</style>
+<header id="atas" hidden>
+  <div id="jalur" role="img" aria-label="Kemajuan cerita"><i></i><i></i><i></i><i></i></div>
+  <button class="kecil" id="tVR">Mode VR</button>
+  <button class="kecil" id="tStop">Berhenti</button>
+</header>
+
+<style>
+#awal{position:fixed;inset:auto 0 0;padding:56px 20px 22px;background:linear-gradient(#0e272600,#0e2726f2 34%);}
+#awal>div{max-width:620px;margin:auto}
+h1{font-size:clamp(32px,7vw,46px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em;font-weight:700}
+#awal p{margin:0 0 16px;max-width:46ch}
+.baris{display:flex;gap:10px;flex-wrap:wrap}
+.utama{background:var(--kuning);color:#2b1a06;font-weight:700;border-radius:14px;padding:0 24px;min-height:50px}
+.kedua{background:#f6ecd822;border-radius:14px;padding:0 20px;min-height:50px;font-weight:600}
+.catatan{font-size:13px;opacity:.78;margin:14px 0 0!important}
+#muat{height:8px;border-radius:4px;background:#f6ecd826;overflow:hidden;margin:6px 0 8px}
+#muat i{display:block;height:100%;width:0;background:var(--kuning)}
+</style>
+<section id="awal"><div>
+  <h1>Temani Rara cerita</h1>
+  <p>Rara baru kenal seseorang dari gim. Kamu temannya. Dengarkan ceritanya, cari tanda yang mencurigakan, lalu beri saran.</p>
+  <div id="siap" hidden><div class="baris"><button class="utama" id="bMulai">Mulai cerita</button><button class="kedua" id="bTokoh">Lihat tokohnya</button></div></div>
+  <div id="tunggu"><div id="muat"><i></i></div><span id="muatT">Menyiapkan kelas</span></div>
+  <p class="catatan">Prototipe kasar. Naskah masih rancangan dan belum divalidasi ahli atau guru BK. Suara belum ada.</p>
+</div></section>
+
+<style>
+#kotak{position:fixed;left:0;right:0;bottom:0;padding:0 12px 14px;pointer-events:none}
+#kotak>div{pointer-events:auto;max-width:680px;margin:auto;background:#0e2726ee;border-radius:20px;padding:16px 16px 14px;max-height:62vh;overflow:auto}
+#kotak h2{font-size:19px;line-height:1.25;margin:0 0 8px;font-weight:700}
+#kotak p{margin:0 0 12px}
+#siapa{font-size:14px;font-weight:700;color:var(--kuning);margin:0 0 2px!important}
+#ucap{font-size:18px;line-height:1.45;min-height:2.9em}
+.pilih{display:grid;gap:8px;margin:0 0 12px}
+.pilih button{text-align:left;background:#f6ecd81c;border-radius:13px;padding:11px 14px;font-weight:500;line-height:1.35;display:flex;gap:11px;align-items:center}
+.pilih button::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #f6ecd899}
+.pilih.dua button::before{border-radius:6px}
+.pilih button[aria-pressed=true]{background:var(--krem);color:#17302f}
+.pilih button[aria-pressed=true]::before{background:var(--kuning);border-color:#17302f}
+.pilih button.ya::before{content:"\2713";background:var(--hijau);border-color:var(--hijau);color:#0e2726;font:700 14px/16px sans-serif;text-align:center}
+.pilih button.bukan::before{content:"\2013";background:none;text-align:center;font:700 14px/15px sans-serif}
+.pilih button:disabled{cursor:default}
+.kanan{display:flex;justify-content:flex-end;gap:10px;align-items:center}
+.kanan span{margin-right:auto;font-size:14px;opacity:.85}
+.utama:disabled{opacity:.4;cursor:default}
+.riwayat{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.riwayat li{background:#f6ecd814;border-radius:13px;padding:10px 14px}
+.riwayat b{display:block;font-size:14px}
+.riwayat .a{color:var(--hijau)}.riwayat .r{color:#f3a58d}
+#kotak ol{margin:0 0 14px;padding-left:22px}#kotak h3{font-size:16px;margin:0 0 4px}
+@media(min-width:900px){#kotak{padding-bottom:26px}}
+</style>
+<section id="kotak" aria-live="polite" hidden><div id="isi"></div></section>
+
+<style>
+#tokoh{position:fixed;inset:auto 0 0;padding:14px 14px 18px;background:linear-gradient(#0e272600,#0e2726ee 40%)}
+#tokoh>div{max-width:680px;margin:auto}
+#rasa{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px}
+#rasa button{flex:none;border-radius:22px;padding:0 18px;background:#0e2726cc;font-weight:600}
+#rasa button[aria-pressed=true]{background:var(--krem);color:#17302f}
+</style>
+<section id="tokoh" hidden><div><div id="rasa"></div><div class="kanan"><span>Geser untuk memutar, cubit untuk mendekat.</span><button class="utama" id="bKembali">Kembali</button></div></div></section>
+
+<style>
+#vr{position:fixed;inset:0;pointer-events:none}
+#vr::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:#000}
+#vr p{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);margin:0;background:#0e2726d9;border-radius:10px;padding:6px 12px;font-size:13px;width:max-content;max-width:92vw;text-align:center}
+#galat{position:fixed;inset:0;display:grid;place-content:center;padding:24px;text-align:center;background:var(--tua)}
+</style>
+<div id="vr" hidden><p>Geser layar untuk mengarahkan titik. Tahan 2 detik di pilihan.</p></div>
+<div id="galat" hidden><h2>Kelas 3D tidak bisa dibuka</h2><p id="galatT"></p></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
